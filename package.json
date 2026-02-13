@@ -7,7 +7,8 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "test:verbose": "jest --verbose"
+    "test:verbose": "jest --verbose",
+    "mcp": "node src/mcp-server.js"
   },
   "keywords": [
     "testing",
@@ -40,5 +41,8 @@
       "**/__tests__/**/*.js",
       "**/?(*.)+(spec|test).js"
     ]
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.26.0"
   }
 }
