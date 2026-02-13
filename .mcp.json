@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "n8n": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@anthropic-ai/mcp-server-n8n"
+      ],
+      "env": {
+        "N8N_BASE_URL": "${N8N_BASE_URL:-http://localhost:5678}",
+        "N8N_API_KEY": "${N8N_API_KEY}"
+      }
+    },
+    "claude-code": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@anthropic-ai/claude-code-mcp"
+      ],
+      "env": {
+        "ANTHROPIC_API_KEY": "${ANTHROPIC_API_KEY}"
+      }
+    }
+  }
+}

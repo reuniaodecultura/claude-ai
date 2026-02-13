@@ -7,7 +7,10 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "test:verbose": "jest --verbose"
+    "test:verbose": "jest --verbose",
+    "mcp": "bash setup-mcp.sh",
+    "mcp:n8n": "npx -y @anthropic-ai/mcp-server-n8n",
+    "mcp:claude": "npx -y @anthropic-ai/claude-code-mcp"
   },
   "keywords": [
     "testing",
