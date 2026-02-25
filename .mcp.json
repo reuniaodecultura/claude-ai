@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "user-validator": {
+      "command": "node",
+      "args": ["src/mcp-server.js"]
+    },
+    "n8n": {
+      "type": "url",
+      "url": "https://n8n.srv1270987.hstgr.cloud/mcp/3e34d2b4-1c85-49b1-b7ac-9425aa1e7e91"
+    }
+  }
+}
