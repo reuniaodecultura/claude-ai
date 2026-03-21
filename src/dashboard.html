@@ -29,11 +29,11 @@
     const SUPABASE_URL = "https://qctjmoouqwqgxgzdmcge.supabase.co";
     const SUPABASE_KEY = "sb_publishable_TEBqTgILMWO--KrASi6w8A_n-iXgCWZ";
 
-    async function signUp(email, password, name) {
+    async function signUp(email, password) {
       if (!email.endsWith('@reuniaodecultura.com')) throw new Error('Apenas emails @reuniaodecultura.com');
       const res = await fetch(SUPABASE_URL + "/auth/v1/signup", {
         method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, data: { full_name: name } })
+        body: JSON.stringify({ email, password })
       });
       const data = await res.json();
       if (data.error) throw new Error(data.error.message);
@@ -164,48 +164,22 @@
 
     function LoginScreen({ onLogin }) {
       const [mode, setMode] = useState('login');
-      const [name, setName] = useState('');
       const [email, setEmail] = useState('');
       const [password, setPassword] = useState('');
-      const [confirmPassword, setConfirmPassword] = useState('');
       const [error, setError] = useState('');
       const [loading, setLoading] = useState(false);
 
-      var getPasswordStrength = function(pwd) {
-        if (!pwd) return { score: 0, label: '', color: G };
-        var score = 0;
-        if (pwd.length >= 8) score++;
-        if (/[A-Z]/.test(pwd)) score++;
-        if (/[a-z]/.test(pwd)) score++;
-        if (/[0-9]/.test(pwd)) score++;
-        if (/[^A-Za-z0-9]/.test(pwd)) score++;
-        var labels = ['', 'Muito fraca', 'Fraca', 'Média', 'Forte', 'Muito forte'];
-        var colors = [G, RED, ORANGE, Y, GREEN, GREEN];
-        return { score: score, label: labels[score], color: colors[score] };
-      };
-
-      var strength = getPasswordStrength(password);
-
-      var switchMode = function(newMode) {
-        setMode(newMode); setError('');
-        setName(''); setPassword(''); setConfirmPassword('');
-      };
-
       const handleSubmit = async function() {
-        if (mode === 'signup') {
-          if (!name.trim()) { setError('Preencha seu nome completo'); return; }
-          if (!email || !password) { setError('Preencha todos os campos'); return; }
-          if (password.length < 6) { setError('Senha deve ter no mínimo 6 caracteres'); return; }
-          if (password !== confirmPassword) { setError('As senhas não coincidem'); return; }
-        } else {
-          if (!email || !password) { setError('Preencha todos os campos'); return; }
+        if (!email || !password || password.length < 6) {
+          setError('Preencha todos os campos (senha mínimo 6 caracteres)');
+          return;
         }
         setError(''); setLoading(true);
         try {
           if (mode === 'signup') {
-            await signUp(email, password, name.trim());
+            await signUp(email, password);
             alert('Cadastro realizado! Verifique seu email para confirmar.');
-            switchMode('login'); setEmail('');
+            setMode('login'); setEmail(''); setPassword('');
           } else {
             const data = await signIn(email, password);
             onLogin(data.access_token, data.user);
@@ -222,51 +196,22 @@
           <div style={{ background: CARD, border: "1px solid " + B, borderRadius: 14, padding: 32, width: "100%", maxWidth: 400 }}>
             <div style={{ textAlign: "center", marginBottom: 32 }}>
               <div style={{ color: Y, fontSize: 24, fontWeight: 900, marginBottom: 8 }}>REUNIÃO DE CULTURA</div>
-              <div style={{ color: G, fontSize: 13 }}>{mode === 'login' ? 'Dashboard do Time' : 'Criar nova conta'}</div>
+              <div style={{ color: G, fontSize: 13 }}>Dashboard do Time</div>
             </div>
-            {mode === 'signup' && (
-              <Field label="Nome completo">
-                <input type="text" value={name} onChange={function(e) { setName(e.target.value); }} onKeyDown={function(e) { if (e.key === 'Enter') handleSubmit(); }} placeholder="Seu nome" style={inp} />
-              </Field>
-            )}
             <Field label="Email">
               <input type="email" value={email} onChange={function(e) { setEmail(e.target.value); }} onKeyDown={function(e) { if (e.key === 'Enter') handleSubmit(); }} placeholder="seu.nome@reuniaodecultura.com" style={inp} />
               <div style={{ color: G, fontSize: 10, marginTop: 4 }}>Apenas @reuniaodecultura.com</div>
             </Field>
             <Field label="Senha">
               <input type="password" value={password} onChange={function(e) { setPassword(e.target.value); }} onKeyDown={function(e) { if (e.key === 'Enter') handleSubmit(); }} placeholder="••••••••" style={inp} />
-              {mode === 'signup' && password && (
-                <div style={{ marginTop: 6 }}>
-                  <div style={{ display: "flex", gap: 3, marginBottom: 4 }}>
-                    {[1,2,3,4,5].map(function(i) {
-                      return <div key={i} style={{ flex: 1, height: 3, borderRadius: 2, background: i <= strength.score ? strength.color : B }}></div>;
-                    })}
-                  </div>
-                  <div style={{ color: strength.color, fontSize: 10 }}>{strength.label}</div>
-                </div>
-              )}
-              {mode === 'signup' && !password && <div style={{ color: G, fontSize: 10, marginTop: 4 }}>Mínimo 6 caracteres</div>}
+              {mode === 'signup' && <div style={{ color: G, fontSize: 10, marginTop: 4 }}>Mínimo 6 caracteres</div>}
             </Field>
-            {mode === 'signup' && (
-              <Field label="Confirmar senha">
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={function(e) { setConfirmPassword(e.target.value); }}
-                  onKeyDown={function(e) { if (e.key === 'Enter') handleSubmit(); }}
-                  placeholder="••••••••"
-                  style={{ ...inp, borderColor: confirmPassword && confirmPassword !== password ? RED : (confirmPassword && confirmPassword === password ? GREEN : B) }}
-                />
-                {confirmPassword && confirmPassword !== password && <div style={{ color: RED, fontSize: 10, marginTop: 4 }}>Senhas não coincidem</div>}
-                {confirmPassword && confirmPassword === password && <div style={{ color: GREEN, fontSize: 10, marginTop: 4 }}>Senhas coincidem</div>}
-              </Field>
-            )}
             {error && <div style={{ background: RED + "22", border: "1px solid " + RED, borderRadius: 6, padding: 10, marginBottom: 16, color: RED, fontSize: 12 }}>{error}</div>}
             <button onClick={handleSubmit} disabled={loading} style={{ ...mkBtn(), width: "100%", padding: 12, marginBottom: 16, opacity: loading ? 0.6 : 1 }}>
               {loading ? "Aguarde..." : mode === 'login' ? "Entrar" : "Cadastrar"}
             </button>
             <div style={{ textAlign: "center" }}>
-              <button onClick={function() { switchMode(mode === 'login' ? 'signup' : 'login'); }} style={{ background: "transparent", border: "none", color: Y, fontSize: 12, cursor: "pointer", textDecoration: "underline" }}>
+              <button onClick={function() { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); }} style={{ background: "transparent", border: "none", color: Y, fontSize: 12, cursor: "pointer", textDecoration: "underline" }}>
                 {mode === 'login' ? "Criar nova conta" : "Já tenho conta"}
               </button>
             </div>
