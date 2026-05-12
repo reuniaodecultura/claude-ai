@@ -78,7 +78,7 @@ const workflow = {
       ]
     }
   },
-  active: false,
+  active: true,
   settings: {
     executionOrder: "v1"
   },
